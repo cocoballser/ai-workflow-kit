@@ -1,37 +1,33 @@
 # ai-workflow-kit
 
-Open-source tools that make everyday tasks easier and help businesses integrate AI into their workflows.
+Simple, open-source tools that make everyday tasks easier and help businesses integrate AI into their workflows.
 
 ## About
 
-ai-workflow-kit is a collection of simple, AI-powered tools for everyday life and business workflows. The goal is to make routine tasks more convenient and to help small businesses adopt AI without complicated setup.
+ai-workflow-kit is a collection of small, practical tools. The first one is a **Daily Task Helper**, a checklist that runs in your browser with no installation.
 
 ## Features
 
-- [Feature 1]: [what it does]
-- [Feature 2]: [what it does]
+- **Add tasks** with an optional due date
+- **Check off** tasks as you complete them
+- **Overdue tasks** are highlighted in red
+- **Saved automatically** in your browser, so tasks stay after you refresh
+- **Delete tasks** with one click
 
-## Getting Started
+## Try It
 
-### Prerequisites
+Open the live app: https://cocoballser.github.io/ai-workflow-kit/
 
-- [e.g., Python 3.10+ or Node.js 18+]
-- [any API keys needed]
+No setup is needed.
 
-### Installation
+## Running Locally
 
-```bash
-git clone https://github.com/cocoballser/ai-workflow-kit.git
-cd ai-workflow-kit
-```
-
-## Usage
-
-[Short example of how to run or use the tool.]
+1. Download `index.html` from this repository.
+2. Double-click it to open in your browser.
 
 ## Contributing
 
-Contributions are welcome. Open an issue to discuss a change, or submit a pull request.
+Contributions are welcome. To suggest a change or report a bug, open an issue. To propose code or documentation changes, fork the repository, make your edit on a branch, and open a pull request.
 
 ## License
 
