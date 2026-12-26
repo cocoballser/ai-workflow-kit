@@ -17,6 +17,8 @@
     input[type="text"] { flex: 1; min-width: 160px; padding: 8px; font-size: 1rem; }
     input[type="date"] { padding: 8px; font-size: 1rem; }
     button { padding: 8px 14px; font-size: 1rem; cursor: pointer; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .clear { background: none; border: 1px solid #ccc; border-radius: 4px; color: #555; }
     ul { list-style: none; padding: 0; }
     li {
       display: flex;
@@ -30,6 +32,7 @@
     li.done span.text { text-decoration: line-through; color: #888; }
     li.overdue .due { color: #c00; font-weight: bold; }
     .delete { background: none; border: none; color: #c00; }
+    .empty { color: #888; font-style: italic; }
   </style>
 </head>
 <body>
@@ -41,6 +44,11 @@
     <button type="submit">Add</button>
   </form>
 
+  <div class="toolbar">
+    <span id="stats"></span>
+    <button class="clear" id="clear-done">Clear completed</button>
+  </div>
+
   <ul id="task-list"></ul>
 
   <script>
@@ -48,6 +56,8 @@
     const input = document.getElementById("task-input");
     const dueInput = document.getElementById("due-input");
     const list = document.getElementById("task-list");
+    const stats = document.getElementById("stats");
+    const clearBtn = document.getElementById("clear-done");
 
     let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
 
@@ -56,14 +66,12 @@
     }
 
     function todayString() {
-      const d = new Date();
-      return d.toISOString().slice(0, 10);
+      return new Date().toISOString().slice(0, 10);
     }
 
     function render() {
       list.innerHTML = "";
 
-      // Sort: tasks with dates first (earliest first), then tasks without dates
       const sorted = tasks
         .map((task, index) => ({ task, index }))
         .sort((a, b) => {
@@ -76,53 +84,4 @@
       sorted.forEach(({ task, index }) => {
         const li = document.createElement("li");
         if (task.done) li.classList.add("done");
-        if (task.due && !task.done && task.due < todayString()) {
-          li.classList.add("overdue");
-        }
-
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = task.done;
-        checkbox.addEventListener("change", () => {
-          tasks[index].done = checkbox.checked;
-          save();
-          render();
-        });
-
-        const text = document.createElement("span");
-        text.className = "text";
-        text.textContent = task.text;
-
-        const due = document.createElement("span");
-        due.className = "due";
-        due.textContent = task.due ? "Due " + task.due : "";
-
-        const del = document.createElement("button");
-        del.textContent = "✕";
-        del.className = "delete";
-        del.addEventListener("click", () => {
-          tasks.splice(index, 1);
-          save();
-          render();
-        });
-
-        li.append(checkbox, text, due, del);
-        list.appendChild(li);
-      });
-    }
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const text = input.value.trim();
-      if (!text) return;
-      tasks.push({ text, done: false, due: dueInput.value || "" });
-      input.value = "";
-      dueInput.value = "";
-      save();
-      render();
-    });
-
-    render();
-  </script>
-</body>
-</html>
+        if (task.due && !task.done && task.due
