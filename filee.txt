@@ -7,23 +7,16 @@
   <style>
     body {
       font-family: system-ui, sans-serif;
-      max-width: 480px;
+      max-width: 520px;
       margin: 40px auto;
       padding: 0 16px;
       color: #222;
     }
     h1 { font-size: 1.6rem; }
-    form { display: flex; gap: 8px; margin-bottom: 16px; }
-    input[type="text"] {
-      flex: 1;
-      padding: 8px;
-      font-size: 1rem;
-    }
-    button {
-      padding: 8px 14px;
-      font-size: 1rem;
-      cursor: pointer;
-    }
+    form { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    input[type="text"] { flex: 1; min-width: 160px; padding: 8px; font-size: 1rem; }
+    input[type="date"] { padding: 8px; font-size: 1rem; }
+    button { padding: 8px 14px; font-size: 1rem; cursor: pointer; }
     ul { list-style: none; padding: 0; }
     li {
       display: flex;
@@ -32,8 +25,10 @@
       padding: 8px 0;
       border-bottom: 1px solid #eee;
     }
-    li span { flex: 1; }
-    li.done span { text-decoration: line-through; color: #888; }
+    li span.text { flex: 1; }
+    li .due { font-size: 0.85rem; color: #666; }
+    li.done span.text { text-decoration: line-through; color: #888; }
+    li.overdue .due { color: #c00; font-weight: bold; }
     .delete { background: none; border: none; color: #c00; }
   </style>
 </head>
@@ -42,6 +37,7 @@
 
   <form id="task-form">
     <input type="text" id="task-input" placeholder="Add a task..." required>
+    <input type="date" id="due-input">
     <button type="submit">Add</button>
   </form>
 
@@ -50,6 +46,7 @@
   <script>
     const form = document.getElementById("task-form");
     const input = document.getElementById("task-input");
+    const dueInput = document.getElementById("due-input");
     const list = document.getElementById("task-list");
 
     let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
@@ -58,11 +55,30 @@
       localStorage.setItem("tasks", JSON.stringify(tasks));
     }
 
+    function todayString() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
     function render() {
       list.innerHTML = "";
-      tasks.forEach((task, index) => {
+
+      // Sort: tasks with dates first (earliest first), then tasks without dates
+      const sorted = tasks
+        .map((task, index) => ({ task, index }))
+        .sort((a, b) => {
+          if (a.task.due && b.task.due) return a.task.due.localeCompare(b.task.due);
+          if (a.task.due) return -1;
+          if (b.task.due) return 1;
+          return 0;
+        });
+
+      sorted.forEach(({ task, index }) => {
         const li = document.createElement("li");
         if (task.done) li.classList.add("done");
+        if (task.due && !task.done && task.due < todayString()) {
+          li.classList.add("overdue");
+        }
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
@@ -74,7 +90,12 @@
         });
 
         const text = document.createElement("span");
+        text.className = "text";
         text.textContent = task.text;
+
+        const due = document.createElement("span");
+        due.className = "due";
+        due.textContent = task.due ? "Due " + task.due : "";
 
         const del = document.createElement("button");
         del.textContent = "✕";
@@ -85,7 +106,7 @@
           render();
         });
 
-        li.append(checkbox, text, del);
+        li.append(checkbox, text, due, del);
         list.appendChild(li);
       });
     }
@@ -94,8 +115,9 @@
       e.preventDefault();
       const text = input.value.trim();
       if (!text) return;
-      tasks.push({ text, done: false });
+      tasks.push({ text, done: false, due: dueInput.value || "" });
       input.value = "";
+      dueInput.value = "";
       save();
       render();
     });
